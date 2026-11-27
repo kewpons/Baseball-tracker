@@ -95,6 +95,8 @@
   .import-btn.active{ border-color:var(--field-2); background:#F0F7F3; }
   .btn.icon-btn{ display:inline-flex; align-items:center; justify-content:center; gap:6px; }
   .btn.icon-btn.tight-pad{ padding-left:6px; padding-right:6px; white-space:nowrap; }
+  .row.eq-btns > .btn{ flex:1 1 0; min-width:0; }
+  .save-load-hint div{ margin-top:3px; }
   .paste-panel{ margin-top:10px; border-top:1px dashed var(--line); padding-top:10px; }
   .paste-panel textarea{ width:100%; min-height:148px; padding:10px; border:1.5px solid var(--line); border-radius:10px; font-size:13px; background:#FCFBF7; color:var(--ink); font-family:inherit; resize:vertical; margin-bottom:0; }
   .paste-preview{ font-size:11.5px; color:#5B5648; background:#FAF8F2; border-radius:8px; padding:8px 10px; margin-top:8px; max-height:110px; overflow-y:auto; }
@@ -294,7 +296,7 @@ function makeDefaultPlayers(){ return Array.from({length:9}, ()=>({id:uid(), nam
 function uid(){ return 'p'+Math.random().toString(36).slice(2,9); }
 function newTeam(name){ return { name, players: makeDefaultPlayers(), lineup: [], battingIdx:0, stats:{}, pitchStats:{}, currentPitcherId:null, subHistory:{} }; }
 
-const APP_VERSION = '10.8';
+const APP_VERSION = '10.9';
 // 16px icon from Material Symbols / Material Icons (Apache 2.0): path d, optional viewBox.
 const icon = (d, vb='0 0 24 24')=>`<svg width="16" height="16" viewBox="${vb}" fill="currentColor" style="flex:none;"><path d="${d}"/></svg>`;
 // "document_scanner": used on the roster Scan button.
@@ -305,6 +307,8 @@ const LIBRARY_ICON = icon('M20 4v12H8V4h12m0-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 
 const PASTE_ICON = icon('M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z');
 // "save": Roster tab Save Game button.
 const SAVE_ICON = icon('M21 7v12q0 .825-.587 1.413Q19.825 21 19 21H5q-.825 0-1.413-.587Q3 19.825 3 19V5q0-.825.587-1.413Q4.175 3 5 3h12Zm-2 .85L16.15 5H5v14h14ZM12 18q1.25 0 2.125-.875T15 15q0-1.25-.875-2.125T12 12q-1.25 0-2.125.875T9 15q0 1.25.875 2.125T12 18Zm-6-8h9V6H6ZM5 7.85V19 5Z');
+// "refresh": Roster tab Reset Game button.
+const RESET_ICON = icon('M480-160q-134 0-227-93t-93-227q0-134 93-227t227-93q69 0 132 28.5T720-690v-110h80v280H520v-80h168q-32-56-87.5-88T480-720q-100 0-170 70t-70 170q0 100 70 170t170 70q77 0 139-44t87-116h84q-28 106-114 173t-196 67Z', '0 -960 960 960');
 // "file_open": Roster tab Load Game button.
 const LOAD_ICON = icon('M6 22q-.825 0-1.412-.587Q4 20.825 4 20V4q0-.825.588-1.413Q5.175 2 6 2h8l6 6v6h-2V9h-5V4H6v16h9v2Zm15.95.375L19 19.425v2.225h-2V16h5.65v2H20.4l2.95 2.95ZM6 20V4v16Z');
 // "picture_as_pdf": Scorebook tab Print/PDF button.
@@ -358,8 +362,9 @@ let state = {
 const STRINGS = {
   en: {
     tab_roster:'Roster', tab_live:'Live', tab_scorebook:'Scorebook', tab_box:'Box Score',
-    hdr_save_load:'Save / Load Game', btn_save_game:'Save Game', btn_load_game:'Load Game',
-    save_load_hint:'Save downloads a file with the full game state — scores, stats, rosters, everything. Load it later (even on another device) to pick up right where you left off. Loading replaces whatever is currently on screen.',
+    hdr_save_load:'Save / Load / Reset Game',
+    btn_reset_game:'Reset', confirm_reset_game:'Reset the game? This clears all rosters, scores and stats and cannot be undone.', btn_save_game:'Save', btn_load_game:'Load',
+    save_load_hint:'<div><b>Save:</b> Downloads a file with the full game state — scores, stats, rosters, everything.</div><div><b>Load:</b> Loads a saved game (even from another device) and replaces whatever is currently on screen.</div><div><b>Reset:</b> Clears all data (rosters, scores and stats) to start from a clean sheet.</div>',
     hdr_settings:'Game Settings',
     lbl_first_bat:'Who bats first (top of inning 1)',
     lbl_pitching:'Pitching stats', btn_track_pitching:'Track pitching', btn_no_pitching:'No pitcher tracking',
@@ -405,8 +410,9 @@ const STRINGS = {
   },
   ja: {
     tab_roster:'名簿', tab_live:'ライブ', tab_scorebook:'スコアブック', tab_box:'ボックススコア',
-    hdr_save_load:'試合の保存・読込', btn_save_game:'試合を保存', btn_load_game:'試合を読込',
-    save_load_hint:'保存すると、スコア・成績・名簿など試合の全データを含むファイルがダウンロードされます。後で（別の端末でも）読み込めば、続きから再開できます。読み込むと現在の画面の内容は上書きされます。',
+    hdr_save_load:'試合の保存・読込・リセット',
+    btn_reset_game:'リセット', confirm_reset_game:'試合をリセットしますか？名簿・スコア・成績がすべて消去され、元に戻せません。', btn_save_game:'試合を保存', btn_load_game:'試合を読込',
+    save_load_hint:'<div><b>保存：</b>スコア・成績・名簿など試合の全データをファイルとしてダウンロードします。</div><div><b>読込：</b>保存した試合を読み込み（別の端末のものでも可）、現在の画面の内容を置き換えます。</div><div><b>リセット：</b>名簿・スコア・成績などすべてのデータを消去し、まっさらな状態から始めます。</div>',
     hdr_settings:'試合設定',
     lbl_first_bat:'先攻（1回表の攻撃）',
     lbl_pitching:'投手成績', btn_track_pitching:'投手成績を記録', btn_no_pitching:'投手成績を記録しない',
@@ -1255,6 +1261,27 @@ function handleLoadFile(input){
   input.value = '';
 }
 
+function resetGame(){
+  if(!confirm(t('confirm_reset_game'))) return;
+  Object.assign(state, {
+    screen:'setup', setupError:null, setupTeam:'us', scorebookTeam:'us', scorebookZoom:1,
+    firstBatting:'us', trackPitching:false, gameStarted:false, gameOver:false,
+    teams:{ us:newTeam('Team A'), them:newTeam('Team B') },
+    inning:1, half:'top', outs:0, bases:{1:null,2:null,3:null}, innings:{us:[],them:[]},
+    log:[], sheet:null, history:[], count:{balls:0,strikes:0,fouls:0},
+    scorebook:{}, slotSubIndex:{},
+    pendingBatterOut:null, pendingBatterOutAt:null, pendingBatterSeq:null, pendingOutOrder:null,
+    pendingOriginalKind:null, pendingFCBase:null,
+    importFirstNumberMeaning:'order', pasteDraftText:'', pastePanelOpen:false, pastePreviewShown:false
+  });
+  startGameTriggered = false;
+  lastMainHTML = null; lastSheetHTML = '';
+  try{ localStorage.removeItem(AUTOSAVE_KEY); }catch(e){}
+  lastAutosaveJSON = null;
+  render();
+  scrollAppToTop();
+}
+
 // ---------------- CSV EXPORT ----------------
 function csvEscape(v){ return `"${String(v).replace(/"/g,'""')}"`; }
 function exportCSV(){
@@ -1430,12 +1457,13 @@ function renderSetup(){
 
     <h2 class="section-title">${t('hdr_save_load')}</h2>
     <div class="card">
-      <div class="row">
-        <button class="btn ghost icon-btn" ${!state.gameStarted?'disabled':''} onclick="saveGame()">${SAVE_ICON}<span>${t('btn_save_game')}</span></button>
-        <button class="btn ghost icon-btn" onclick="triggerLoad()">${LOAD_ICON}<span>${t('btn_load_game')}</span></button>
+      <div class="row eq-btns">
+        <button class="btn ghost icon-btn tight-pad" ${!state.gameStarted?'disabled':''} onclick="saveGame()">${SAVE_ICON}<span>${t('btn_save_game')}</span></button>
+        <button class="btn ghost icon-btn tight-pad" onclick="triggerLoad()">${LOAD_ICON}<span>${t('btn_load_game')}</span></button>
+        <button class="btn ghost icon-btn tight-pad" style="color:var(--clay);" onclick="resetGame()">${RESET_ICON}<span>${t('btn_reset_game')}</span></button>
       </div>
       <input type="file" id="loadFileInput" accept="application/json" style="display:none" onchange="handleLoadFile(this)">
-      <div style="font-size:11px;color:#8a8373;margin-top:6px;">${t('save_load_hint')}</div>
+      <div class="save-load-hint" style="font-size:11px;color:#8a8373;margin-top:6px;">${t('save_load_hint')}</div>
     </div>
 
     <h2 class="section-title">${t('hdr_settings')}</h2>
@@ -2652,7 +2680,7 @@ function renderScorebookGrid(){
       </div>
     </div>
   </div>
-  <div class="card legend" style="font-size:11.5px; color:#5B5648;">
+  <div class="card" style="font-size:11.5px; color:#5B5648;">
     <ul style="margin:0; padding-left:18px; line-height:1.55;">
       <li>${t('sb_legend_inning')}</li>
       <li>${t('sb_legend_hit_bases')}</li>
