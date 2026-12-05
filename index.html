@@ -225,29 +225,47 @@
   .zoom-bar{ display:flex; align-items:center; gap:8px; margin-bottom:9px; }
   .zoom-bar button{ width:34px; height:34px; border-radius:9px; border:1.5px solid var(--line); background:#fff; font-size:16px; font-weight:800; color:var(--field); box-shadow:var(--shadow); }
   .zoom-bar .pct{ font-size:12px; font-weight:800; color:#8C8570; width:42px; text-align:center; }
-  .grid-inner{ transform-origin: top left; }
-  table.scorebook{ border-collapse:collapse; width:auto; }
-  table.scorebook th{ font-size:15px; text-transform:uppercase; color:#8C8570; font-weight:700; padding:6px 4px; text-align:center; border-bottom:2px solid var(--line); background:#fff; }
-  table.scorebook th.name-col{ text-align:left; width:96px; max-width:96px; }
-  table.scorebook td{ border:1px solid var(--line); padding:0; text-align:center; vertical-align:top; }
-  td.name-cell{ text-align:left; padding:5px 6px; background:#FAF8F2; font-size:12.5px; font-weight:700; white-space:normal; overflow-wrap:break-word; word-break:break-word; line-height:1.25; width:96px; max-width:96px; }
-  td.box-cell{ width:84px; height:84px; position:relative; }
+  table.scorebook{ --z:1; border-collapse:separate; border-spacing:0; table-layout:fixed; }
+  table.scorebook th{ font-size:15px; text-transform:uppercase; color:#8C8570; font-weight:700; padding:6px 4px; text-align:center; border-bottom:2px solid var(--line); background:#fff; width:calc(70px*var(--z)); overflow:hidden; }
+  table.scorebook td{ border-right:1px solid var(--line); border-bottom:1px solid var(--line); padding:0; text-align:center; vertical-align:top; }
+  table.scorebook th.name-col, td.name-cell{ width:104px; position:sticky; left:0; z-index:3; }
+  table.scorebook th.name-col{ text-align:left; z-index:4; }
+  table.scorebook td.name-cell{ text-align:left; padding:5px 6px; background:#FAF8F2; font-size:12.5px; font-weight:700; overflow-wrap:break-word; word-break:break-word; line-height:1.25; }
+  td.name-cell.out{ color:#9A937F; }
+  td.box-cell{ height:calc(66px*var(--z)); position:relative; }
   td.box-cell.current{ background:#FFF8E6; box-shadow: inset 0 0 0 2px var(--amber); cursor:pointer; }
   td.box-cell.filled{ cursor:pointer; }
   td.box-cell.filled:active{ background:#F2EFE6; }
   .box-inner{ position:relative; width:100%; height:100%; }
-  .box-tl{ position:absolute; top:1px; left:3px; font-size:12px; font-weight:800; color:var(--field-2); z-index:2; }
-  .box-tr{ position:absolute; top:1px; right:3px; font-size:10.5px; color:#A39C88; font-family:ui-monospace,monospace; z-index:2; }
-  .box-bl{ position:absolute; bottom:1px; left:3px; font-size:11px; font-weight:800; color:var(--clay); z-index:2; }
-  .box-br{ position:absolute; bottom:1px; right:3px; width:21px; height:21px; border-radius:50%; background:var(--clay); color:#fff; font-size:13.5px; font-weight:800; display:flex; align-items:center; justify-content:center; z-index:2; }
+  .box-tl, .box-tr, .box-dp{ position:absolute; z-index:2; white-space:nowrap; font-size:calc(10px*var(--z)); }
+  .box-tl{ top:1px; left:3px; font-weight:800; color:var(--field-2); }
+  .box-tr{ top:1px; right:3px; color:#A39C88; font-family:ui-monospace,monospace; }
+  .box-dp{ right:3px; top:calc(34px*var(--z)); font-weight:800; color:var(--clay); } /* right edge stack: count, DP, out circle */
+  .box-br{ position:absolute; bottom:1px; right:3px; z-index:2; width:calc(15px*var(--z)); height:calc(15px*var(--z)); line-height:calc(15px*var(--z)); border-radius:50%; background:var(--clay); color:#fff; font-size:calc(10px*var(--z)); font-weight:800; text-align:center; }
+  .mini-dia{ position:absolute; top:calc(17px*var(--z)); left:calc(4px*var(--z)); width:calc(45px*var(--z)); height:calc(45px*var(--z)); display:block; }
   .sb-detail-row{ display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px dashed var(--line); font-size:13px; }
   .sb-detail-row:last-child{ border-bottom:none; }
+  /* Export/print sheet: built off-screen at fixed px sizes (no transforms), shared by PNG and PDF. */
+  .export-sheet{ background:#fff; color:var(--ink); padding:16px; width:fit-content; }
+  .export-sheet .ex-title{ font-size:18px; font-weight:800; margin-bottom:8px; }
+  .export-sheet .ex-h{ font-size:13px; font-weight:800; margin:0 0 6px; }
+  .export-sheet .ex-team{ margin-bottom:16px; }
+  .export-sheet table.scorebook th.name-col, .export-sheet td.name-cell{ position:static; }
+  table.ex-ls{ border-collapse:collapse; font-size:13px; margin-bottom:14px; }
+  table.ex-ls th, table.ex-ls td{ border:1px solid var(--line); padding:4px 10px; text-align:center; }
+  table.ex-ls td.tn{ text-align:left; font-weight:700; }
+  table.ex-ls .tot{ font-weight:800; }
+  #printRoot{ position:absolute; left:-10000px; top:0; }
+  @page{ margin:8mm; }
   @media print{
-    .scoreboard, .quickbar, .tabbar, .sheet, .sheet-backdrop, .btn.clay.block, .grid-print-hide{ display:none !important; }
-    html,body{ position:static; overflow:visible; height:auto; }
-    #app{ overflow:visible; height:auto; }
-    body, .screen{ padding:0; background:#fff; }
-    .card{ box-shadow:none; border:1px solid #ccc; }
+    #app, #sheetRoot{ display:none !important; }
+    #printRoot{ position:static; }
+    html, body{ position:static !important; overflow:visible !important; height:auto; background:#fff; }
+    .export-sheet, .export-sheet *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .export-sheet{ padding:0; }
+    .ex-team + .ex-team{ break-before:page; }
+    table.scorebook tr{ break-inside:avoid; }
+    table.scorebook thead{ display:table-header-group; }
   }
 
   .log{ font-size:12px; color:#5B5648; max-height:160px; overflow-y:auto; }
@@ -267,6 +285,7 @@
 <svg id="fieldDefs" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
 <div id="app"></div>
 <div id="sheetRoot"></div>
+<div id="printRoot"></div>
 <script>
 // ---------------- LAZY LIBRARY LOADER ----------------
 // Libraries load on first use (Export Image / Scan / HEIC), not at page load.
@@ -296,7 +315,7 @@ function makeDefaultPlayers(){ return Array.from({length:9}, ()=>({id:uid(), nam
 function uid(){ return 'p'+Math.random().toString(36).slice(2,9); }
 function newTeam(name){ return { name, players: makeDefaultPlayers(), lineup: [], battingIdx:0, stats:{}, pitchStats:{}, currentPitcherId:null, subHistory:{} }; }
 
-const APP_VERSION = '10.9';
+const APP_VERSION = '10.10';
 // 16px icon from Material Symbols / Material Icons (Apache 2.0): path d, optional viewBox.
 const icon = (d, vb='0 0 24 24')=>`<svg width="16" height="16" viewBox="${vb}" fill="currentColor" style="flex:none;"><path d="${d}"/></svg>`;
 // "document_scanner": used on the roster Scan button.
@@ -521,29 +540,18 @@ function recordBox(teamKey, playerId, entry){
   state.scorebook[key].push(entry);
 }
 function getBoxes(teamKey, playerId, inning){ return state.scorebook[boxKey(teamKey,playerId,inning)] || []; }
-function updateRunnerBox(teamKey, playerId, updates){
-  const arr = state.scorebook[boxKey(teamKey, playerId, state.inning)];
-  if(!arr || !arr.length) return;
-  Object.assign(arr[arr.length-1], updates);
-}
-// Tags one runner leg (leg N = base N-1 -> N; 1 = home-to-1st, 4 = 3rd-to-home). Merges per leg, so an SB tag
+function lastBox(teamKey, playerId){ const a = getBoxes(teamKey, playerId, state.inning); return a[a.length-1]; }
+function updateRunnerBox(teamKey, playerId, updates){ const e = lastBox(teamKey, playerId); if(e) Object.assign(e, updates); }
+// Merges `patch` into one runner leg's tag (leg N = base N-1 -> N; 1 = home-to-1st, 4 = 3rd-to-home), so an SB tag
 // on leg 2 survives a later advance to 3rd.
-function addLegTag(teamKey, playerId, legNum, label, dotted){
-  const arr = state.scorebook[boxKey(teamKey, playerId, state.inning)];
-  if(!arr || !arr.length) return;
-  const entry = arr[arr.length-1];
-  if(!entry.legTags) entry.legTags = {};
-  entry.legTags[legNum] = Object.assign({}, entry.legTags[legNum], { label, dotted: dotted!==false });
+function patchLeg(teamKey, playerId, legNum, patch){
+  const e = lastBox(teamKey, playerId); if(!e) return;
+  e.legTags = e.legTags || {};
+  e.legTags[legNum] = Object.assign({}, e.legTags[legNum], patch);
 }
+function addLegTag(teamKey, playerId, legNum, label, dotted){ patchLeg(teamKey, playerId, legNum, { label, dotted: dotted!==false }); }
 // Small circled tag per completed leg showing whose at-bat it happened in (leg 1: the runner's own).
-// Merges with addLegTag labels.
-function addLegBatterNum(teamKey, playerId, legNum, jerseyNum){
-  const arr = state.scorebook[boxKey(teamKey, playerId, state.inning)];
-  if(!arr || !arr.length) return;
-  const entry = arr[arr.length-1];
-  if(!entry.legTags) entry.legTags = {};
-  entry.legTags[legNum] = Object.assign({}, entry.legTags[legNum], { batterNum: jerseyNum });
-}
+function addLegBatterNum(teamKey, playerId, legNum, jerseyNum){ patchLeg(teamKey, playerId, legNum, { batterNum: jerseyNum }); }
 function tagLegsWithBatter(teamKey, playerId, fromLeg, toLeg, jerseyNum){
   for(let leg=fromLeg; leg<=toLeg; leg++) addLegBatterNum(teamKey, playerId, leg, jerseyNum);
 }
@@ -1232,16 +1240,17 @@ window.addEventListener('beforeunload', (e)=>{
 });
 
 // ---------------- SAVE / LOAD GAME ----------------
+function downloadBlob(blob, name){
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name.replace(/\s+/g,'_');
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
 function saveGame(){
   const data = buildGameData(false);
   const json = JSON.stringify(data, null, 2);
-  const blob = new Blob([json], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
   const stamp = new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
-  a.href = url; a.download = `${team('us').name}_vs_${team('them').name}_${stamp}.json`.replace(/\s+/g,'_');
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  downloadBlob(new Blob([json], {type:'application/json'}), `${team('us').name}_vs_${team('them').name}_${stamp}.json`);
 }
 function triggerLoad(){ document.getElementById('loadFileInput').click(); }
 function handleLoadFile(input){
@@ -1321,12 +1330,7 @@ function exportCSV(){
   rows.push(['#','Play']);
   state.log.slice().reverse().forEach((line,i)=>{ rows.push([i+1, line]); });
   const csv = '\uFEFF' + rows.map(r=>r.map(csvEscape).join(',')).join('\n');
-  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = `${team('us').name}_vs_${team('them').name}_stats.csv`.replace(/\s+/g,'_');
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  downloadBlob(new Blob([csv], {type:'text/csv;charset=utf-8;'}), `${team('us').name}_vs_${team('them').name}_stats.csv`);
 }
 
 // ---------------- RENDER ----------------
@@ -1903,8 +1907,9 @@ function scanCropHandlePoints(r){
   const cx = r.x+r.w/2, cy = r.y+r.h/2, x1 = r.x+r.w, y1 = r.y+r.h;
   return [['nw',r.x,r.y],['ne',x1,r.y],['se',x1,y1],['sw',r.x,y1],['n',cx,r.y],['e',x1,cy],['s',cx,y1],['w',r.x,cy]];
 }
+function scanSheet(){ const s = state.sheet; return s && s.outcome==='SCAN_CROP' ? s : null; }
 function drawScanCropCanvas(){
-  const s = state.sheet; if(!s || s.outcome!=='SCAN_CROP') return;
+  const s = scanSheet(); if(!s) return;
   const canvas = document.getElementById('scanCropCanvas'); if(!canvas) return;
   const scale = scanCropDisplayScale();
   canvas.width = s.rawImage.width * scale;
@@ -1962,7 +1967,7 @@ function scanCropHit(s, p){
   return (p.x>=r.x && p.x<=r.x+r.w && p.y>=r.y && p.y<=r.y+r.h) ? 'move' : 'draw';
 }
 function scanCropDragStart(e){
-  const s = state.sheet; if(!s || s.outcome!=='SCAN_CROP') return;
+  const s = scanSheet(); if(!s) return;
   e.preventDefault();
   const p = scanCropCanvasPoint(e);
   if(s.pickMode){ scanCropPickColorAt(p); return; }
@@ -1971,7 +1976,7 @@ function scanCropDragStart(e){
   if(mode==='draw') s.cropRect = { x:p.x, y:p.y, w:0, h:0 };
 }
 function scanCropDragMove(e){
-  const s = state.sheet; if(!s || s.outcome!=='SCAN_CROP' || !s.drag) return;
+  const s = scanSheet(); if(!s || !s.drag) return;
   e.preventDefault();
   const canvas = document.getElementById('scanCropCanvas'), W = canvas.width, H = canvas.height;
   const clamp = (v,lo,hi)=>Math.max(lo,Math.min(hi,v));
@@ -1999,7 +2004,7 @@ function scanCropDragEnd(){
   s.drag = null;
 }
 function scanCropTiltChange(val){
-  const s = state.sheet; if(!s || s.outcome!=='SCAN_CROP') return;
+  const s = scanSheet(); if(!s) return;
   s.tiltDeg = Number(val); s.detected = null;
   const lbl = document.getElementById('scanTiltVal'); if(lbl) lbl.textContent = val;
   drawScanCropCanvas();
@@ -2013,7 +2018,7 @@ function initScanCropCanvas(){
   ['mouseup','touchend','touchcancel','mouseleave'].forEach(ev=>canvas.addEventListener(ev, scanCropDragEnd));
 }
 function scanCropRotate90(dir){
-  const s = state.sheet; if(!s || s.outcome!=='SCAN_CROP') return;
+  const s = scanSheet(); if(!s) return;
   const w = s.rawImage.width, h = s.rawImage.height;
   const c = document.createElement('canvas');
   c.width = h; c.height = w;
@@ -2026,7 +2031,7 @@ function scanCropRotate90(dir){
   img.src = c.toDataURL('image/png');
 }
 function scanCropReset(){
-  const s = state.sheet; if(!s || s.outcome!=='SCAN_CROP') return;
+  const s = scanSheet(); if(!s) return;
   s.rawImage = s.originalImage; s.cropRect = scanCropFullRectFor(s.originalImage); s.tiltDeg = 0; s.detected = null;
   render();
 }
@@ -2226,7 +2231,7 @@ function scanResultOk(){
   setTimeout(()=>{ const el = document.getElementById('pastePanel'); if(el) el.scrollIntoView({behavior:'smooth', block:'center'}); }, 50);
 }
 async function scanRunDirect(){
-  const prev = state.sheet; if(!prev || prev.outcome!=='SCAN_CROP') return;
+  const prev = scanSheet(); if(!prev) return;
   prev.detected = null;
   let src = scanCropWorkCanvas();
   state.sheet = { outcome:'SCAN_LOADING' }; render(); await ocrTick();
@@ -2246,7 +2251,7 @@ async function scanRunDirect(){
   }catch(e){ console.error(e); ocrFail(prev); }
 }
 async function scanRunRows(){
-  const prev = state.sheet; if(!prev || prev.outcome!=='SCAN_CROP') return;
+  const prev = scanSheet(); if(!prev) return;
   const src = scanCropWorkCanvas(), picked = (prev.pickedColors||[]).slice();
   state.sheet = { outcome:'SCAN_LOADING' }; render(); await ocrTick();
   try{
@@ -2605,92 +2610,68 @@ function renderBox(){
   `;
 }
 
-function renderScorebookGrid(){
-  if(!state.gameStarted) return `<div class="empty-note">Start the game to see the scorebook fill in.</div>`;
-  const key = state.scorebookTeam;
-  const tm = team(key);
-  const ids = battingRosterIds(key);
-  const curKey = battingKey();
-  const curBatter = state.gameOver? null : currentBatterId();
-  const maxInnSeen = Math.max(state.inning, 1);
-
-  // One column per "time through" per inning (extra columns only when the lineup looped). Columns key off the entry's
-  // subIndex (shared slot loop count, see nextSlotSubIndex) so a mid-loop sub lands in the right column;
-  // older saves lack subIndex and fall back to array position.
-  const entrySubIndex = (b, idx)=> (b.subIndex!==undefined ? b.subIndex : idx);
+// Scorebook table for one team. z = zoom factor applied to real px sizes (no CSS transform), so layout box = drawn size.
+// live=false (export/print): no at-bat cell, no tap handlers needed.
+function scorebookTableHTML(key, z, live){
+  const tm = team(key), ids = battingRosterIds(key), curKey = battingKey();
+  const curBatter = live && !state.gameOver ? currentBatterId() : null;
+  // Columns key off the entry's subIndex (shared slot loop count) so a mid-loop sub lands in the right column; old saves fall back to array position.
+  const subIdx = (b, i)=> b.subIndex!==undefined ? b.subIndex : i;
+  const colLabel = (inn, j)=> inn + "'".repeat(j);
   const columns = [];
-  for(let inn=1; inn<=maxInnSeen; inn++){
+  for(let inn=1; inn<=Math.max(state.inning,1); inn++){
+    if(!live && !ids.some(pid=>getBoxes(key,pid,inn).length)) continue; // export: no empty innings
     let maxSub = 0;
-    ids.forEach(pid=>{ getBoxes(key,pid,inn).forEach((b,idx)=>{ const si=entrySubIndex(b,idx); if(si>maxSub) maxSub=si; }); });
-    for(let j=0;j<=maxSub;j++){
-      columns.push({ inning: inn, subIndex: j, label: inn + (j>0 ? "'".repeat(j) : '') });
-    }
+    ids.forEach(pid=>getBoxes(key,pid,inn).forEach((b,i)=>{ maxSub = Math.max(maxSub, subIdx(b,i)); }));
+    for(let j=0;j<=maxSub;j++) columns.push({inning:inn, subIndex:j, label:colLabel(inn,j)});
   }
-  // Ensure the batter now up always has a column.
-  if(!state.gameOver && key===curKey && curBatter){
-    const curSub = currentSlotSubIndex(key);
-    if(!columns.some(c=>c.inning===state.inning && c.subIndex===curSub)){
-      columns.push({ inning: state.inning, subIndex: curSub, label: state.inning + (curSub>0 ? "'".repeat(curSub) : '') });
-    }
+  // The batter now up always has a column.
+  if(curBatter && key===curKey){
+    const cs = currentSlotSubIndex(key);
+    if(!columns.some(c=>c.inning===state.inning && c.subIndex===cs)) columns.push({inning:state.inning, subIndex:cs, label:colLabel(state.inning,cs)});
   }
   columns.sort((a,b)=> a.inning-b.inning || a.subIndex-b.subIndex);
+  if(!live) while(columns.length>1 && !ids.some(pid=>getBoxes(key,pid,columns[columns.length-1].inning).length)) columns.pop(); // export: no unused trailing columns
+  const body = ids.map(pid=>{
+    const isCur = !!curBatter && key===curKey && pid===curBatter;
+    const out = tm.lineup.length>0 && !tm.lineup.includes(pid);
+    const cells = columns.map(c=>{
+      const entry = getBoxes(key,pid,c.inning).find((b,i)=>subIdx(b,i)===c.subIndex);
+      if(entry) return `<td class="box-cell filled" onclick="openBoxDetail('${key}','${pid}',${c.inning})">${renderBoxPreview(entry,false)}</td>`;
+      if(isCur && c.inning===state.inning && c.subIndex===currentSlotSubIndex(key)) return `<td class="box-cell current" onclick="setScreen('game')">${renderBoxPreview(null,true)}</td>`;
+      return `<td class="box-cell"></td>`;
+    }).join('');
+    const subNote = subNoteText(key, pid);
+    return `<tr><td class="name-cell${out?' out':''}" style="text-align:left">${orderNameJersey(key,pid)}${subNote?` <span style="font-size:10px;color:#8C8570;">${subNote}</span>`:''}</td>${cells}</tr>`;
+  }).join('') || `<tr><td colspan="${columns.length+1}" class="empty-note">No batters yet</td></tr>`;
+  return `<table class="scorebook" style="--z:${z};width:${104+columns.length*70*z}px"><thead><tr><th class="name-col">Batter</th>${columns.map(c=>`<th>${c.label}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+}
 
-  const rows = ids.map(pid=>({ pid, isCurrent: !state.gameOver && key===curKey && pid===curBatter, subbedOut: tm.lineup.length>0 && !tm.lineup.includes(pid) }));
-
+function renderScorebookGrid(){
+  if(!state.gameStarted) return `<div class="empty-note">Start the game to see the scorebook fill in.</div>`;
+  const key = state.scorebookTeam, tm = team(key), z = ZOOM_STEPS[state.scorebookZoom]/100;
   return `
-  <div class="row grid-print-hide" style="margin-bottom:10px;">
+  <div class="row" style="margin-bottom:10px;">
     <button class="btn clay icon-btn tight-pad" onclick="printScorebook()">${PDF_ICON}<span>${t('btn_print_pdf')}</span></button>
     <button class="btn clay icon-btn tight-pad" onclick="exportScorebookImage()">${IMAGE_ICON}<span>${t('btn_export_img')}</span></button>
   </div>
   <div class="teamtabs">
-    <button class="${state.scorebookTeam==='us'?'active':''}" onclick="state.scorebookTeam='us';render()">${team('us').name}</button>
-    <button class="${state.scorebookTeam==='them'?'active':''}" onclick="state.scorebookTeam='them';render()">${team('them').name}</button>
+    <button class="${key==='us'?'active':''}" onclick="state.scorebookTeam='us';render()">${team('us').name}</button>
+    <button class="${key==='them'?'active':''}" onclick="state.scorebookTeam='them';render()">${team('them').name}</button>
   </div>
-  <div class="zoom-bar grid-print-hide">
+  <div class="zoom-bar">
     <button onclick="zoomScorebook(-1)">−</button>
     <div class="pct">${ZOOM_STEPS[state.scorebookZoom]}%</div>
     <button onclick="zoomScorebook(1)">+</button>
   </div>
   <div class="caption" style="margin-bottom:6px;">${t('sb_tap_hint')}</div>
-  <div class="card" id="scorebookPrintArea" style="width:100%;">
+  <div class="card">
     <div style="font-weight:800; font-size:13px; margin-bottom:8px;">${tm.name} — ${t('hdr_batting')}</div>
-    <div class="grid-scroll">
-      <div class="grid-inner" style="transform:scale(${ZOOM_STEPS[state.scorebookZoom]/100});">
-      <table class="scorebook">
-        <thead><tr><th class="name-col">Batter</th>${columns.map(c=>`<th>${c.label}</th>`).join('')}</tr></thead>
-        <tbody>
-          ${rows.map(r=>{
-            const pid = r.pid;
-            const cells = columns.map(c=>{
-              const boxes = getBoxes(key, pid, c.inning);
-              const entry = boxes.find((b,idx)=>entrySubIndex(b,idx)===c.subIndex);
-              if(entry){
-                return `<td class="box-cell filled" onclick="openBoxDetail('${key}','${pid}',${c.inning})">${renderBoxPreview(entry, false)}</td>`;
-              } else if(r.isCurrent && c.inning===state.inning && c.subIndex===currentSlotSubIndex(key)){
-                return `<td class="box-cell current" onclick="setScreen('game')">${renderBoxPreview(null, true)}</td>`;
-              } else {
-                return `<td class="box-cell"></td>`;
-              }
-            }).join('');
-            const subNote = subNoteText(key, pid);
-            return `<tr>${r.subbedOut?'<td class="name-cell" style="opacity:0.55;">':'<td class="name-cell">'}${orderNameJersey(key,pid)}${subNote?` <span style="font-size:10px;color:#8C8570;">${subNote}</span>`:''}</td>${cells}</tr>`;
-          }).join('') || `<tr><td colspan="${columns.length+1}" class="empty-note">No batters yet</td></tr>`}
-        </tbody>
-      </table>
-      </div>
-    </div>
+    <div class="grid-scroll">${scorebookTableHTML(key, z, true)}</div>
   </div>
   <div class="card" style="font-size:11.5px; color:#5B5648;">
     <ul style="margin:0; padding-left:18px; line-height:1.55;">
-      <li>${t('sb_legend_inning')}</li>
-      <li>${t('sb_legend_hit_bases')}</li>
-      <li>${t('sb_legend_count')}</li>
-      <li>${t('sb_legend_out_num')}</li>
-      <li>${t('sb_legend_path')}</li>
-      <li>${t('sb_legend_sb')}</li>
-      <li>${t('sb_legend_cs_po')}</li>
-      <li>${t('sb_legend_batter_num')}</li>
-      <li>${t('sb_legend_lob')}</li>
+      ${['inning','hit_bases','count','out_num','path','sb','cs_po','batter_num','lob'].map(k=>`<li>${t('sb_legend_'+k)}</li>`).join('')}
     </ul>
   </div>
   `;
@@ -2710,7 +2691,7 @@ function renderBoxPreview(entry, isCurrent){
     ${hitBases? `<div class="box-tl">${hitBases}</div>`:''}
     <div class="box-tr">${entry.balls}-${entry.strikes}</div>
     ${entry.outNumber? `<div class="box-br">${entry.outNumber}</div>`:''}
-    ${entry.dp? `<div class="box-bl">DP</div>`:''}
+    ${entry.dp? `<div class="box-dp">DP</div>`:''}
     ${miniDiamond(entry.reached, centerLabel, entry.outAttemptTo, entry.legTags, entry.outAdvTag, entry.lob, entry.outBatterNum)}
   </div>`;
 }
@@ -2768,7 +2749,7 @@ function diamondSvgInner(reached, code, attemptTo, legTags, outAdvTag, lob, outB
       : (label? `<text x="30" y="33" text-anchor="middle" font-size="${(label==='K'||label==='Ks')?10:8.5}" font-weight="${(label==='K'||label==='Ks')?900:800}" fill="#1C2621" ${(label==='K'||label==='Ks')?'stroke="#1C2621" stroke-width="0.45" paint-order="stroke fill"':''} font-family="ui-monospace,monospace">${label}</text>`:'')}`;
 }
 function miniDiamond(reached, code, attemptTo, legTags, outAdvTag, lob, outBatterNum){
-  return `<svg width="45" height="45" viewBox="0 0 60 60" style="position:absolute; top:14px; left:50%; margin-left:-22.5px; width:45px; height:45px; display:block;">${diamondSvgInner(reached, code, attemptTo, legTags, outAdvTag, lob, outBatterNum)}</svg>`;
+  return `<svg class="mini-dia" width="45" height="45" viewBox="0 0 60 60">${diamondSvgInner(reached, code, attemptTo, legTags, outAdvTag, lob, outBatterNum)}</svg>`;
 }
 function largeDiamond(reached, code, attemptTo, legTags, outAdvTag, size, lob, outBatterNum){
   size = size || 92;
@@ -2789,11 +2770,21 @@ function startEditBoxEntry(idx){
   pushHistory();
   const { teamKey, playerId, inning } = state.sheet;
   const entry = getBoxes(teamKey, playerId, inning)[idx];
-  state.sheet.editIndex = idx;
-  state.sheet.editSeq = [];
-  state.sheet.editPrefix = 'none';
-  state.sheet.editDP = !!(entry && entry.dp);
+  // Pre-fill from what the cell shows now: the FC leg label if there is one, else the centre text.
+  const leg = fcLegOf(entry), txt = ((leg ? entry.legTags[leg].label : entry.outPlay) || '').replace(/\s*DP$/,'');
+  const m = txt.match(/^([A-Z]+)?\s*([\d-]*)$/) || [];
+  Object.assign(state.sheet, {
+    editIndex: idx, editDP: !!(entry && entry.dp),
+    editPrefix: EDIT_PREFIXES.some(p=>p[1]===m[1]) ? m[1] : 'none',
+    editSeq: (m[2]||'').split('-').filter(Boolean).map(Number)
+  });
   render();
+}
+// Annotation prefixes offered by the edit sheet: [chip label, text prefix].
+const EDIT_PREFIXES = [['Plain','none'],['GO','GO'],['Fly','F'],['PU','PU'],['FC','FC'],['E','E'],['SF','SF'],['SH','SH'],['CS','CS'],['PO','PO']];
+// An FC play is drawn as a leg label (not centre text); returns the highest leg tagged FC, if any.
+function fcLegOf(entry){
+  return Object.keys((entry && entry.legTags) || {}).map(Number).filter(n=>/^FC/.test(entry.legTags[n].label||'')).pop();
 }
 function cancelEditBoxEntry(){
   if(state.sheet) state.sheet.editIndex = null;
@@ -2814,12 +2805,8 @@ function toggleEditDP(){ if(state.sheet){ state.sheet.editDP = !state.sheet.edit
 function composeEditAnnotation(includeDP=true){
   const s = state.sheet;
   if(!s) return '';
-  const seq = (s.editSeq||[]).join('-');
-  let text;
-  if(s.editPrefix==='none') text = seq;
-  else if(s.editPrefix==='F') text = seq? 'F-'+seq : 'F';
-  else if(s.editPrefix==='E') text = seq? 'E'+seq : 'E';
-  else text = seq? `${s.editPrefix} ${seq}` : s.editPrefix;
+  const seq = (s.editSeq||[]).join('-'), p = s.editPrefix==='none' ? '' : s.editPrefix;
+  let text = p ? (seq ? p+' '+seq : p) : seq; // same "PREFIX 6-3" form the play sheets produce
   if(includeDP && s.editDP) text = text? text+' DP' : 'DP';
   return text;
 }
@@ -2829,14 +2816,34 @@ function applyEditAnnotation(){
   const entry = getBoxes(teamKey, playerId, inning)[editIndex];
   const composed = composeEditAnnotation(false); // DP excluded from centre label
   if(entry){
-    if(composed) entry.outPlay = composed;
-    entry.dp = !!state.sheet.editDP; // drives the .box-bl "DP" badge in the grid
+    const leg = fcLegOf(entry);
+    if(leg && state.sheet.editPrefix==='FC') entry.legTags[leg].label = composed; // FC shows on its leg, not the centre
+    else entry.outPlay = composed || null;                                       // empty clears
+    entry.dp = !!state.sheet.editDP; // drives the .box-dp "DP" badge in the grid
   }
   state.sheet.editIndex = null;
   render();
 }
 
-function printScorebook(){ window.print(); }
+// Header (title + line score) plus one batting grid per team key.
+function exportSheetHTML(keys, z){
+  const cols = Array.from({length:Math.max(state.innings.us.length, state.innings.them.length, 1)}, (_,i)=>i+1);
+  const row = k=>`<tr><td class="tn">${team(k).name}</td>${cols.map(c=>`<td>${state.innings[k][c-1] ?? ''}</td>`).join('')}<td class="tot">${totalRuns(k)}</td><td class="tot">${totalHits(k)}</td></tr>`;
+  return `<div class="ex-title">${team(awayKey()).name} vs ${team(homeKey()).name}</div>
+    <table class="ex-ls"><thead><tr><th></th>${cols.map(c=>`<th>${c}</th>`).join('')}<th>R</th><th>H</th></tr></thead><tbody>${row(awayKey())}${row(homeKey())}</tbody></table>
+    ${keys.map(k=>`<div class="ex-team"><div class="ex-h">${team(k).name} — ${t('hdr_batting')}</div>${scorebookTableHTML(k, z, false)}</div>`).join('')}`;
+}
+// PDF: both teams, portrait; zoom is chosen so the widest grid fits the page width (~720px).
+function printScorebook(){
+  const root = document.getElementById('printRoot'), keys = [awayKey(), homeKey()];
+  root.className = 'export-sheet';
+  root.innerHTML = exportSheetHTML(keys, 1);
+  const w = Math.max(...[...root.querySelectorAll('table.scorebook')].map(el=>el.offsetWidth));
+  if(w>720) root.innerHTML = exportSheetHTML(keys, (720-104)/(w-104));
+  window.print();
+}
+window.addEventListener('afterprint', ()=>{ document.getElementById('printRoot').innerHTML = ''; });
+// PNG: selected team only, header included; captured from an off-screen sheet at true size.
 async function exportScorebookImage(){
   let html2canvas;
   try{ html2canvas = await loadLib('html2canvas'); }
@@ -2844,26 +2851,21 @@ async function exportScorebookImage(){
     alert('Image export needs an internet connection to load the export library. Try Print / Save as PDF instead if offline.');
     return;
   }
-  const el = document.getElementById('scorebookPrintArea');
-  html2canvas(el, {
-    backgroundColor:'#ffffff',
-    scale: 2,
-    width: el.scrollWidth,
-    height: el.scrollHeight,
-    windowWidth: el.scrollWidth,
-    windowHeight: el.scrollHeight,
-    scrollX: 0,
-    scrollY: 0,
-    useCORS: true
-  }).then(canvas=>{
-    canvas.toBlob(blob=>{
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = `${team(state.scorebookTeam).name}_scorebook.png`.replace(/\s+/g,'_');
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    });
-  });
+  const el = document.createElement('div');
+  el.className = 'export-sheet'; el.style.cssText = 'position:absolute;left:-10000px;top:0';
+  el.innerHTML = exportSheetHTML([state.scorebookTeam], 1);
+  document.body.appendChild(el);
+  try{
+    // html2canvas mis-draws inline SVG (diamonds came out half-clipped): swap each for an <img> of the same markup.
+    await Promise.all([...el.querySelectorAll('svg.mini-dia')].map(sv=>{
+      const im = new Image(); im.className = 'mini-dia';
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(sv));
+      sv.replaceWith(im);
+      return im.decode();
+    }));
+    const canvas = await html2canvas(el, { backgroundColor:'#ffffff', scale:2 });
+    canvas.toBlob(blob=>downloadBlob(blob, `${team(state.scorebookTeam).name}_scorebook.png`));
+  } finally { el.remove(); }
 }
 
 // Flags runner-movement choices that would put two people on one base. Shared by the hit and OUT_PLAY sheets
@@ -3079,13 +3081,13 @@ function renderSheet(){
     const who = `#${playerNum(s.teamKey,s.playerId)} ${playerName(s.teamKey,s.playerId)}`;
     const eb = (s.editIndex!==null && s.editIndex!==undefined) ? boxes[s.editIndex] : null;
     if(eb){
-      const pre = (label,p)=> chip(label, `setEditPrefix('${p}')`, {sel:s.editPrefix===p});
+      const pre = ([label,p])=> chip(label, `setEditPrefix('${p}')`, {sel:s.editPrefix===p});
       const cnt = (lbl,f)=> `<span class="cnt-grp"><span class="lbl" style="width:auto;">${lbl}</span>${chip('−', `editEntryCount('${f}',-1)`, {cls:'sq'})}<b>${eb[f]}</b>${chip('+', `editEntryCount('${f}',1)`, {cls:'sq'})}</span>`;
       return sheetShell({ title:`${who} · Inn ${s.inning} · PA ${s.editIndex+1}`, ctx:'Editing', tall:true,
         body:`<div class="cnt">${cnt('B','balls')}${cnt('S','strikes')}</div>
           ${fieldBlock(s.editSeq||[], null, '', bannerHTML('ok', `Annotation:<br><b>${composeEditAnnotation()||'—'}</b>`), undoChip('undoEditFielder()', 'Undo fielder'))}
-          <div class="chips" style="margin-bottom:3px;">${pre('Plain','none')}${pre('Fly','F')}${pre('FC','FC')}${pre('E','E')}${pre('SF','SF')}</div>
-          <div class="chips" style="margin-bottom:8px;">${pre('SH','SH')}${pre('CS','CS')}${pre('PO','PO')}${chip('+DP', 'toggleEditDP()', {sel:s.editDP})}<span style="flex:1;"></span></div>
+          <div class="chips" style="margin-bottom:3px;">${EDIT_PREFIXES.slice(0,5).map(pre).join('')}</div>
+          <div class="chips" style="margin-bottom:8px;">${EDIT_PREFIXES.slice(5).map(pre).join('')}${chip('+DP', 'toggleEditDP()', {sel:s.editDP})}</div>
           ${fielderBtnRow('tapEditFielder(')}
           <div class="sh-sub" style="margin-top:8px;">Edits count and annotation only, not score, outs, or stats. Use Undo on Live for those.</div>`,
         primary:{label:'Apply', fn:'applyEditAnnotation()'}, cancel:{label:'Cancel', fn:'cancelEditBoxEntry()'} });
